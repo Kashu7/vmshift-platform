@@ -1,0 +1,29 @@
+name: VMShift CI Pipeline
+
+on:
+  push:
+    branches: [main, dev]
+
+jobs:
+  build-and-validate:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Repo
+      uses: actions/checkout@v3
+
+    - name: Setup Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Install Dependencies
+      run: |
+        pip install anthropic langchain langgraph rich typer pyyaml pydantic
+
+    - name: Validate Runner
+      run: |
+        python runner/run_agent.py list
+
+    - name: CI Completed
+      run: echo "VMShift CI pipeline executed successfully"

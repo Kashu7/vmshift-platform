@@ -1,0 +1,48 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# VMShift Prefect Worker Image
+# © 2026 Kashu. All Rights Reserved.
+# ═══════════════════════════════════════════════════════════════════════════
+FROM python:3.11-slim
+
+LABEL maintainer="Kashu" \
+      description="VMShift AI Agent Prefect Worker" \
+      version="1.0.0"
+
+# System dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl git build-essential libssl-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install kubectl (for OCP manifest apply)
+RUN curl -LO "https://dl.k8s.io/release/v1.31.0/bin/linux/amd64/kubectl" \
+    && chmod +x kubectl && mv kubectl /usr/local/bin/
+
+# Install Velero CLI
+RUN curl -L https://github.com/vmware-tanzu/velero/releases/download/v1.14.0/velero-v1.14.0-linux-amd64.tar.gz \
+    | tar xz && mv velero-v1.14.0-linux-amd64/velero /usr/local/bin/ && \
+    rm -rf velero-v1.14.0-linux-amd64
+
+WORKDIR /app
+
+# Install Python dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application code
+COPY . .
+
+# Create output directory
+RUN mkdir -p /tmp/vmshift/{reports,manifests,dockerfiles,graph} \
+             /var/log/vmshift
+
+# Non-root user for security
+RUN useradd -u 1001 -g 0 -d /app vmshift && \
+    chown -R 1001:0 /app /tmp/vmshift /var/log/vmshift && \
+    chmod -R g=u /app /tmp/vmshift /var/log/vmshift
+
+USER 1001
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app
+
+ENTRYPOINT ["prefect"]

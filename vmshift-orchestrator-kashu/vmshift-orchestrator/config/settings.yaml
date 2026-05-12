@@ -1,0 +1,49 @@
+# VMShift Orchestrator Settings
+# © 2026 Kashu. All Rights Reserved.
+# All secrets should be injected via environment variables (VMSHIFT_<KEY>)
+# or via HashiCorp Vault. Never commit real credentials here.
+
+llm:
+  provider: "anthropic"                    # anthropic | openai | local
+  model: "claude-sonnet-4-20250514"        # Model string
+  temperature: 0.1
+
+vcenter:
+  host: "vcenter.corp.local"
+  user: "svc-vmshift@vsphere.local"
+  pass: ""                                 # Use VMSHIFT_VCENTER_PASS env var
+
+vrni:
+  host: "vrni.corp.local"
+  token: ""                                # Use VMSHIFT_VRNI_TOKEN env var
+
+ocp:
+  api_url: "https://api.ocp.corp.local:6443"
+  token: ""                                # Use VMSHIFT_OCP_TOKEN env var
+  migration_namespace: "migration-waves"
+  registry: "image-registry.openshift-image-registry.svc:5000"
+
+neo4j:
+  url: "bolt://neo4j:7687"
+  user: "neo4j"
+  pass: ""                                 # Use VMSHIFT_NEO4J_PASS env var
+
+kafka:
+  bootstrap: "kafka:9092"
+
+agents:
+  mcs_high_threshold: 75
+  capacity_headroom_pct: 120
+  validation_window_min: 30
+  stabilization_days: 7
+  max_parallel_builds: 4
+  skip_blocked: false
+  auto_rollback: true
+
+notifications:
+  slack_webhook: ""                        # Use VMSHIFT_SLACK_WEBHOOK env var
+  pagerduty_key: ""
+
+paths:
+  output_dir: "/tmp/vmshift"
+  audit_log: "/tmp/vmshift/audit.jsonl"
